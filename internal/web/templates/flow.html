@@ -1,0 +1,35 @@
+{{define "content"}}
+<div class="page-header">
+    <h1>流转看板</h1>
+</div>
+
+<div class="flow-board">
+    {{range .Columns}}
+    <div class="flow-column">
+        <div class="flow-column-header">
+            <span class="badge {{if eq .Status "received"}}badge-neutral{{else if eq .Status "sorted"}}badge-info{{else if eq .Status "washing"}}badge-info{{else if eq .Status "ironing"}}badge-info{{else if eq .Status "qc"}}badge-warning{{else}}badge-success{{end}}">{{.Status}}</span>
+            <span class="count">{{len .Items}}</span>
+        </div>
+        <div class="flow-column-body">
+            {{range .Items}}
+            <div class="flow-item">
+                <div class="flow-item-tag">{{.TagNo}}</div>
+                <div class="flow-item-info">
+                    <div class="flow-item-category">{{.CategoryName}}</div>
+                    <div class="flow-item-color">{{.Color}}</div>
+                    {{if .FlawNote}}
+                    <div class="flow-item-flaw">{{.FlawNote}}</div>
+                    {{end}}
+                </div>
+            </div>
+            {{else}}
+            <div class="empty-state">
+                <div class="empty-icon">📦</div>
+                <div class="empty-text">暂无衣物</div>
+            </div>
+            {{end}}
+        </div>
+    </div>
+    {{end}}
+</div>
+{{end}}

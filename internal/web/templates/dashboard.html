@@ -1,0 +1,75 @@
+{{define "content"}}
+<div class="page-header">
+    <h1 class="page-title">工作台</h1>
+    <a href="/orders/new" class="btn btn-primary">+ 收衣开单</a>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">今日订单</div>
+        <div class="stat-value">{{.OrdersToday}}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">今日件数</div>
+        <div class="stat-value">{{.ItemsToday}}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">待取件</div>
+        <div class="stat-value">{{index .StatusCounts "shelved"}}</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">各工序件数</h2>
+    </div>
+    <div class="status-board">
+        {{range $status, $count := .StatusCounts}}
+        <div class="status-column">
+            <div class="status-header">
+                <span class="status-badge status-{{ $status }}">{{ $status }}</span>
+            </div>
+            <div class="status-count">{{ $count }}</div>
+        </div>
+        {{end}}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">最近订单</h2>
+    </div>
+    {{if .RecentOrders}}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>小票号</th>
+                <th>顾客</th>
+                <th>件数</th>
+                <th>金额</th>
+                <th>状态</th>
+                <th>创建时间</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range .RecentOrders}}
+            <tr>
+                <td><a href="/orders/{{.TicketNo}}" class="link">{{.TicketNo}}</a></td>
+                <td>{{.CustomerName}}</td>
+                <td>{{len .Items}}</td>
+                <td class="text-right">{{printf "%.2f" (divf .TotalCents 100.0)}}</td>
+                <td><span class="badge badge-{{.Status}}">{{.Status}}</span></td>
+                <td>{{.CreatedAt.Format "2006-01-02 15:04"}}</td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+    {{else}}
+    <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <p>暂无订单</p>
+        <a href="/orders/new" class="btn btn-primary">创建第一个订单</a>
+    </div>
+    {{end}}
+</div>
+{{end}}

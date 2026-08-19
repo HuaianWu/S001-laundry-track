@@ -1,0 +1,108 @@
+{{define "content"}}
+<div class="page-header">
+    <h1>订单详情</h1>
+    <a href="/orders" class="btn btn-secondary">返回列表</a>
+</div>
+
+<div class="card">
+    <div class="order-summary">
+        <div class="order-info">
+            <div class="order-ticket">
+                <span class="label">小票号</span>
+                <span class="value">{{.Order.TicketNo}}</span>
+            </div>
+            <div class="order-customer">
+                <span class="label">顾客</span>
+                <span class="value">{{.Order.CustomerName}} ({{.Order.CustomerPhone}})</span>
+            </div>
+            <div class="order-status">
+                <span class="label">状态</span>
+                <span class="badge {{if eq .Order.Status "open"}}badge-info{{else if eq .Order.Status "completed"}}badge-success{{else}}badge-danger{{end}}">{{.Order.Status}}</span>
+            </div>
+            <div class="order-urgent">
+                <span class="label">加急</span>
+                <span class="value">{{if .Order.Urgent}}是{{else}}否{{end}}</span>
+            </div>
+            <div class="order-total">
+                <span class="label">总金额</span>
+                <span class="value amount">¥{{printf "%.2f" (divf .Order.TotalCents 100.0)}}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{range .Items}}
+<div class="card item-card">
+    <div class="item-header">
+        <span class="item-tag">{{.Item.TagNo}}</span>
+        <span class="badge {{if eq .Item.Status "received"}}badge-neutral{{else if eq .Item.Status "sorted"}}badge-info{{else if eq .Item.Status "washing"}}badge-info{{else if eq .Item.Status "ironing"}}badge-info{{else if eq .Item.Status "qc"}}badge-warning{{else if eq .Item.Status "shelved"}}badge-success{{else}}badge-success{{end}}">{{.Item.Status}}</span>
+    </div>
+    <div class="item-details">
+        <div class="detail-row">
+            <span class="label">品类</span>
+            <span class="value">{{.Item.CategoryName}}</span>
+        </div>
+        <div class="detail-row">
+            <span class="label">面料</span>
+            <span class="value">{{.Item.FabricName}}</span>
+        </div>
+        <div class="detail-row">
+            <span class="label">颜色</span>
+            <span class="value">{{.Item.Color}}</span>
+        </div>
+        <div class="detail-row">
+            <span class="label">瑕疵</span>
+            <span class="value">{{.Item.FlawNote}}</span>
+        </div>
+        <div class="detail-row">
+            <span class="label">价格</span>
+            <span class="value amount">¥{{printf "%.2f" (divf .Item.PriceCents 100.0)}}</span>
+        </div>
+        {{if .Item.ShelfCode}}
+        <div class="detail-row">
+            <span class="label">货位</span>
+            <span class="value">{{.Item.ShelfCode}}</span>
+        </div>
+        {{end}}
+    </div>
+    
+    {{if .Logs}}
+    <div class="item-logs">
+        <h4>流转记录</h4>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>时间</th>
+                    <th>从</th>
+                    <th>到</th>
+                    <th>备注</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Logs}}
+                <tr>
+                    <td>{{.CreatedAt.Format "2006-01-02 15:04"}}</td>
+                    <td>{{.FromStatus}}</td>
+                    <td>{{.ToStatus}}</td>
+                    <td>{{.Note}}</td>
+                </tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+    {{end}}
+</div>
+{{end}}
+
+{{if eq .Order.Status "open"}}
+<div class="card actions-card">
+    <h3>操作</h3>
+    <form action="/orders/{{.Order.TicketNo}}/pickup" method="POST" class="action-form">
+        <button type="submit" class="btn btn-primary" onclick="return confirm('确认取件核销?')">取件核销</button>
+    </form>
+    <form action="/orders/{{.Order.TicketNo}}/cancel" method="POST" class="action-form">
+        <button type="submit" class="btn btn-danger" onclick="return confirm('确认取消订单?')">取消订单</button>
+    </form>
+</div>
+{{end}}
+{{end}}

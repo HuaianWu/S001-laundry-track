@@ -1,0 +1,74 @@
+{{define "content"}}
+<div class="page-header">
+    <h1 class="page-title">订单管理</h1>
+    <a href="/orders/new" class="btn btn-primary">+ 收衣开单</a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <form class="filter-form" method="GET" action="/orders">
+            <div class="filter-group">
+                <select name="status" class="form-select">
+                    <option value="">全部状态</option>
+                    <option value="open" {{if eq .Status "open"}}selected{{end}}>进行中</option>
+                    <option value="completed" {{if eq .Status "completed"}}selected{{end}}>已完成</option>
+                    <option value="canceled" {{if eq .Status "canceled"}}selected{{end}}>已取消</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <input type="text" name="kw" value="{{.Kw}}" class="form-input" placeholder="搜索小票号/手机尾号">
+            </div>
+            <button type="submit" class="btn btn-secondary">筛选</button>
+        </form>
+    </div>
+    
+    {{if .Orders}}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>小票号</th>
+                <th>顾客</th>
+                <th>件数</th>
+                <th>金额</th>
+                <th>状态</th>
+                <th>创建时间</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range .Orders}}
+            <tr>
+                <td><a href="/orders/{{.TicketNo}}" class="link">{{.TicketNo}}</a></td>
+                <td>{{.CustomerName}}</td>
+                <td>{{len .Items}}</td>
+                <td class="text-right">{{printf "%.2f" (divf .TotalCents 100.0)}}</td>
+                <td><span class="badge badge-{{.Status}}">{{.Status}}</span></td>
+                <td>{{.CreatedAt.Format "2006-01-02 15:04"}}</td>
+                <td>
+                    <a href="/orders/{{.TicketNo}}" class="btn btn-sm btn-secondary">详情</a>
+                </td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+    
+    {{if gt .Pages 1}}
+    <div class="pagination">
+        {{if gt .Page 1}}
+        <a href="/orders?status={{.Status}}&kw={{.Kw}}&page={{sub .Page 1}}" class="btn btn-sm btn-secondary">上一页</a>
+        {{end}}
+        <span class="page-info">第 {{.Page}} / {{.Pages}} 页</span>
+        {{if lt .Page .Pages}}
+        <a href="/orders?status={{.Status}}&kw={{.Kw}}&page={{add .Page 1}}" class="btn btn-sm btn-secondary">下一页</a>
+        {{end}}
+    </div>
+    {{end}}
+    {{else}}
+    <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <p>暂无订单</p>
+        <a href="/orders/new" class="btn btn-primary">创建第一个订单</a>
+    </div>
+    {{end}}
+</div>
+{{end}}

@@ -1,0 +1,35 @@
+{{define "login"}}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 洗衣店订单系统</title>
+    <link rel="stylesheet" href="/assets/css/app.css">
+</head>
+<body class="login-body">
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-logo">
+                <div class="logo">洗</div>
+                <h1 class="login-title">洗衣店订单系统</h1>
+            </div>
+            {{if .Err}}
+            <div class="alert alert-danger">登录失败，请检查手机号和密码</div>
+            {{end}}
+            <form action="/login" method="POST" class="login-form">
+                <div class="form-group">
+                    <label for="phone">手机号</label>
+                    <input type="text" id="phone" name="phone" class="form-input" placeholder="请输入手机号" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">密码</label>
+                    <input type="password" id="password" name="password" class="form-input" placeholder="请输入密码" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">登录</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
+{{end}}

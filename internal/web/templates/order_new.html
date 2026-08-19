@@ -1,0 +1,197 @@
+{{define "content"}}
+<div class="page-header">
+    <h1 class="page-title">收衣开单</h1>
+</div>
+
+<form action="/orders/new" method="POST" class="order-form">
+    <div class="form-layout">
+        <div class="form-main">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">顾客信息</h2>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="customer_name">顾客姓名</label>
+                        <input type="text" id="customer_name" name="customer_name" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="customer_phone">顾客手机号</label>
+                        <input type="text" id="customer_phone" name="customer_phone" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="urgent" value="1" class="form-checkbox">
+                            加急（1.5倍系数，时长减半）
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">衣物明细</h2>
+                    <button type="button" class="btn btn-sm btn-secondary" onclick="addItemRow()">+ 添加衣物</button>
+                </div>
+                <div id="items-container">
+                    {{template "item_row" .}}
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">折扣</h2>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="discount_kind">折扣类型</label>
+                        <select id="discount_kind" name="discount_kind" class="form-select">
+                            <option value="none">无折扣</option>
+                            <option value="percent">百分比（基点）</option>
+                            <option value="amount">固定金额（分）</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="discount_value">折扣值</label>
+                        <input type="number" id="discount_value" name="discount_value" class="form-input" value="0">
+                        <small class="form-hint">百分比：9折=1000；金额：单位分</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-sidebar">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">试算</h2>
+                </div>
+                <div class="price-summary">
+                    <div class="price-row">
+                        <span>小计</span>
+                        <span id="subtotal">¥0.00</span>
+                    </div>
+                    <div class="price-row">
+                        <span>折扣</span>
+                        <span id="discount">-¥0.00</span>
+                    </div>
+                    <div class="price-row price-total">
+                        <span>合计</span>
+                        <span id="total">¥0.00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <a href="/" class="btn btn-secondary">取消</a>
+        <button type="submit" class="btn btn-primary">提交订单</button>
+    </div>
+</form>
+
+<script>
+let itemIndex = 1;
+const categories = {{.Categories | json}};
+const fabrics = {{.Fabrics | json}};
+const addons = {{.Addons | json}};
+
+function addItemRow() {
+    itemIndex++;
+    const container = document.getElementById('items-container');
+    const template = document.getElementById('item-template');
+    const clone = template.content.cloneNode(true);
+    clone.querySelectorAll('[name]').forEach(el => {
+        el.name = el.name.replace('item_1_', 'item_' + itemIndex + '_');
+    });
+    container.appendChild(clone);
+}
+
+function calculatePrice() {
+    let subtotal = 0;
+    for (let i = 1; i <= itemIndex; i++) {
+        const catId = document.querySelector(`[name="item_${i}_category_id"]`)?.value;
+        const fabId = document.querySelector(`[name="item_${i}_fabric_id"]`)?.value;
+        if (!catId || !fabId) continue;
+        
+        const cat = categories.find(c => c.id == catId);
+        const fab = fabrics.find(f => f.id == fabId);
+        if (!cat || !fab) continue;
+        
+        let price = cat.base_price_cents * fab.coeff;
+        const urgent = document.querySelector('[name="urgent"]')?.checked;
+        if (urgent) price *= 1.5;
+        price = Math.round(price);
+        
+        for (let j = 1; j <= 10; j++) {
+            const addonId = document.querySelector(`[name="item_${i}_addon_${j}"]`)?.value;
+            if (addonId) {
+                const addon = addons.find(a => a.id == addonId);
+                if (addon) price += addon.price_cents;
+            }
+        }
+        subtotal += price;
+    }
+    
+    const kind = document.querySelector('[name="discount_kind"]').value;
+    const value = parseInt(document.querySelector('[name="discount_value"]').value) || 0;
+    let discount = 0;
+    if (kind === 'percent') {
+        discount = Math.round(subtotal * value / 10000);
+    } else if (kind === 'amount') {
+        discount = Math.min(value, subtotal);
+    }
+    
+    const total = subtotal - discount;
+    document.getElementById('subtotal').textContent = '¥' + (subtotal / 100).toFixed(2);
+    document.getElementById('discount').textContent = '-¥' + (discount / 100).toFixed(2);
+    document.getElementById('total').textContent = '¥' + (total / 100).toFixed(2);
+}
+
+document.addEventListener('change', calculatePrice);
+document.addEventListener('input', calculatePrice);
+</script>
+
+<template id="item-template">
+    <div class="item-row card">
+        <div class="form-grid">
+            <div class="form-group">
+                <label>品类</label>
+                <select name="item_1_category_id" class="form-select" required>
+                    <option value="">请选择</option>
+                    {{range .Categories}}
+                    <option value="{{.ID}}">{{.Name}} (¥{{printf "%.2f" (divf .BasePriceCents 100.0)}})</option>
+                    {{end}}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>面料</label>
+                <select name="item_1_fabric_id" class="form-select" required>
+                    <option value="">请选择</option>
+                    {{range .Fabrics}}
+                    <option value="{{.ID}}">{{.Name}} (×{{.Coeff}})</option>
+                    {{end}}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>颜色</label>
+                <input type="text" name="item_1_color" class="form-input" placeholder="如：白色">
+            </div>
+            <div class="form-group">
+                <label>瑕疵备注</label>
+                <input type="text" name="item_1_flaw_note" class="form-input" placeholder="可选">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>附加服务</label>
+            <div class="addon-checkboxes">
+                {{range .Addons}}
+                <label class="checkbox-label">
+                    <input type="checkbox" name="item_1_addon_{{.ID}}" value="{{.ID}}" class="form-checkbox">
+                    {{.Name}} (¥{{printf "%.2f" (divf .PriceCents 100.0)}})
+                </label>
+                {{end}}
+            </div>
+        </div>
+    </div>
+</template>
+{{end}}

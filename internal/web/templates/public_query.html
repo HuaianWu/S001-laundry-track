@@ -1,0 +1,26 @@
+{{define "content"}}
+<div class="public-query-container">
+    <div class="public-query-card">
+        <h1>顾客自查</h1>
+        <p class="subtitle">输入小票号和手机尾号查询订单进度</p>
+        
+        {{if .Error}}
+        <div class="flash flash-error">
+            <span>{{.Error}}</span>
+        </div>
+        {{end}}
+        
+        <form action="/q" method="POST" class="query-form">
+            <div class="form-group">
+                <label for="ticket">小票号</label>
+                <input type="text" id="ticket" name="ticket" placeholder="如 L260818K3F7" required>
+            </div>
+            <div class="form-group">
+                <label for="phone">手机尾号(4位)</label>
+                <input type="text" id="phone" name="phone" placeholder="如 1234" maxlength="4" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">查询</button>
+        </form>
+    </div>
+</div>
+{{end}}

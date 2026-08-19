@@ -1,0 +1,54 @@
+{{define "content"}}
+<div class="page-header">
+    <h1>日结报表</h1>
+    <form action="/reports/daily" method="GET" class="date-form">
+        <input type="date" name="day" value="{{.Report.Day}}" class="input-sm">
+        <button type="submit" class="btn btn-primary btn-sm">查询</button>
+    </form>
+</div>
+
+<div class="report-cards">
+    <div class="card stat-card">
+        <div class="stat-label">订单数</div>
+        <div class="stat-value">{{.Report.Orders}}</div>
+    </div>
+    <div class="card stat-card">
+        <div class="stat-label">件数</div>
+        <div class="stat-value">{{.Report.Items}}</div>
+    </div>
+    <div class="card stat-card">
+        <div class="stat-label">营收(元)</div>
+        <div class="stat-value amount">¥{{printf "%.2f" (divf .Report.RevenueCents 100.0)}}</div>
+    </div>
+    <div class="card stat-card">
+        <div class="stat-label">平均周转(小时)</div>
+        <div class="stat-value">{{printf "%.1f" .Report.AvgTurnaroundHours}}</div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>品类统计</h3>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>品类</th>
+                <th>件数</th>
+                <th>营收(元)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range .Report.ByCategory}}
+            <tr>
+                <td>{{.Name}}</td>
+                <td>{{.Items}}</td>
+                <td class="amount">¥{{printf "%.2f" (divf .RevenueCents 100.0)}}</td>
+            </tr>
+            {{else}}
+            <tr>
+                <td colspan="3" class="empty-text">暂无数据</td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+</div>
+{{end}}

@@ -1,0 +1,60 @@
+{{define "layout"}}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Title}} - 洗衣店订单系统</title>
+    <link rel="stylesheet" href="/assets/css/app.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="topbar">
+            <div class="topbar-left">
+                <div class="logo">洗</div>
+                <span class="brand-name">洗衣店订单系统</span>
+            </div>
+            <div class="topbar-right">
+                <span class="user-name">{{.StaffName}}</span>
+                <form action="/logout" method="POST" class="logout-form">
+                    <button type="submit" class="btn btn-secondary btn-sm">退出</button>
+                </form>
+            </div>
+        </header>
+        <div class="main-content">
+            <aside class="sidebar">
+                <nav class="nav-menu">
+                    <div class="nav-group">
+                        <div class="nav-group-title">工作台</div>
+                        <a href="/" class="nav-item {{if eq .Active "dashboard"}}active{{end}}">首页看板</a>
+                        <a href="/orders" class="nav-item {{if eq .Active "orders"}}active{{end}}">订单管理</a>
+                        <a href="/flow" class="nav-item {{if eq .Active "flow"}}active{{end}}">流转看板</a>
+                    </div>
+                    <div class="nav-group">
+                        <div class="nav-group-title">操作</div>
+                        <a href="/orders/new" class="nav-item {{if eq .Active "new_order"}}active{{end}}">收衣开单</a>
+                    </div>
+                    {{if eq .Role "owner"}}
+                    <div class="nav-group">
+                        <div class="nav-group-title">管理</div>
+                        <a href="/catalog" class="nav-item {{if eq .Active "catalog"}}active{{end}}">价目维护</a>
+                        <a href="/reports/daily" class="nav-item {{if eq .Active "report"}}active{{end}}">日结报表</a>
+                    </div>
+                    {{end}}
+                </nav>
+            </aside>
+            <main class="content-area">
+                {{if .Flash}}
+                <div class="flash {{if .FlashError}}flash-error{{else}}flash-success{{end}}">
+                    <span>{{.Flash}}</span>
+                    <button class="flash-close" onclick="this.parentElement.remove()">&times;</button>
+                </div>
+                {{end}}
+                {{template "content" .}}
+            </main>
+        </div>
+    </div>
+    <script src="/assets/js/app.js"></script>
+</body>
+</html>
+{{end}}
